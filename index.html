@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sprocket Diner: Night Shift</title>
+<meta name="theme-color" content="#17132b">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:#17132b;color:#f2edd8;font:16px "Trebuchet MS",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -23,6 +25,7 @@ canvas{display:block}
 h1{color:#ffcf4a;margin:0}
 button{font:inherit;background:#362d63;color:#f2edd8;border:2px solid #6c5fb0;border-radius:8px;padding:12px}
 button.on{background:#ffcf4a;color:#17132b}
+.button{font:inherit;background:#362d63;color:#f2edd8;border:2px solid #6c5fb0;border-radius:8px;padding:12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -32,7 +35,7 @@ button.on{background:#ffcf4a;color:#17132b}
 <div id="joy"><div id="knob"></div></div>
 <canvas id="map" width="104" height="104"></canvas>
 <div id="turn">Turn your phone sideways to play</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 const MAP=["#############","#...........#","#...........#","#.###...###.#","#.#.......#.#","#.#.##.##.#.#","#...#...#...#","#.###...###.#","#...........#","#.#.#####.#.#","#...L...R...#","#####...#####","#############"];
 const BOTS=[["Bramble the bear",0x8a5a33],["Pip the bunny",0x8f7bd8],["Nugget the chicken",0xf0d04a],["Rusty the fox",0xd4532c]];
@@ -110,12 +113,20 @@ function path(a,b){
  return b;
 }
 let me,on=0,t,power,yaw,view,light,player,keys={},stick=[0,0];
+let deferredInstall;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+async function installApp(){
+ if(!deferredInstall){alert("To install, open this game in your browser and choose Add to Home Screen from the browser menu.");return}
+ deferredInstall.prompt();
+ await deferredInstall.userChoice;
+ deferredInstall=null;
+}
 const CAMS=[["Stage",24,4.8,18,24,4],["Left hall",4,4.8,20,4,40],["Right hall",44,4.8,20,44,40],["Floor",24,4.8,36,24,16]];
 function menu(){
  on=0;document.body.className="";stick=[0,0];$("knob").style.transform="";
  $("hud").innerHTML=$("bar").innerHTML="";
  $("menu").style.display="flex";
- $("menu").innerHTML=`<h1>Sprocket Diner: Night Shift</h1><p>Move: joystick or WASD. Look: drag the screen or arrow keys.</p><button onclick="start(-1)">Guard: survive until 6 AM</button><p>Or join the robots and tag the guard:</p>`+BOTS.map((b,i)=>`<button onclick="start(${i})">${b[0]}</button>`).join("");
+ $("menu").innerHTML=`<h1>Sprocket Diner: Night Shift</h1><p>Move: joystick or WASD. Look: drag the screen or arrow keys.</p><button onclick="installApp()">Install on this device</button><a class="button" href="sprocket-diner-mobile.zip" download>Download game ZIP</a><button onclick="start(-1)">Guard: survive until 6 AM</button><p>Or join the robots and tag the guard:</p>`+BOTS.map((b,i)=>`<button onclick="start(${i})">${b[0]}</button>`).join("");
 }
 function start(m){
  me=m;t=0;power=100;view=-1;light=0;keys={};stick=[0,0];on=1;
@@ -211,6 +222,7 @@ function loop(now){
 }
 menu();
 requestAnimationFrame(loop);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js");
 </script>
 </body>
 </html>
